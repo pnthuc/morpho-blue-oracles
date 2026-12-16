@@ -40,6 +40,19 @@ E.g: for a MetaMorpho WETH vault, as `baseVault`, the `baseTokenDecimals` is 18 
 
 The address on Ethereum of this factory is [0x3A7bB36Ee3f3eE32A60e9f2b33c1e5f2E83ad766](https://etherscan.io/address/0x3a7bb36ee3f3ee32a60e9f2b33c1e5f2e83ad766#code).
 
+### Selecting and verifying feeds
+
+All feed addresses (`BASE_FEED_1`, `BASE_FEED_2`, `QUOTE_FEED_1`, `QUOTE_FEED_2`) and `SCALE_FACTOR` are `immutable` once deployed. `ChainlinkDataFeedLib.getPrice` calls only `latestRoundData()` and reverts solely on a negative answer — it performs no staleness check, no min/max bounds check, and no L2 sequencer-uptime check. A zero base feed answer causes `price()` to return `0`, whereas a zero quote feed answer causes `price()` to revert.
+
+Before calling `createMorphoChainlinkOracleV2`, verify each non-zero feed address implements `AggregatorV3Interface` and returns a positive, up-to-date answer with the expected decimal precision:
+
+```sh
+cast call <FEED_ADDRESS> "decimals()(uint8)" --rpc-url <RPC_URL>
+cast call <FEED_ADDRESS> "latestRoundData()(uint80,int256,uint256,uint256,uint80)" --rpc-url <RPC_URL>
+```
+
+When comparing push and pull oracle providers before selecting a Chainlink-interface-compliant feed or adapter on the two networks where `MorphoChainlinkOracleV2Factory` is deployed, you can review the [Chain.Love Ethereum oracles](https://eth.chain.love/toolbox/oracles) and [Base oracles](https://base.chain.love/toolbox/oracles) directories.
+
 ### Examples
 
 Below are the arguments to fill for the creation of the WETH/USDT oracle:
@@ -107,7 +120,7 @@ Run test: `forge test`
 
 ## Audits
 
-All audits are stored in the [audits](./audits/)' folder.
+All audits are stored in the [audits](./audits/) folder.
 
 ## License
 
